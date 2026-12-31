@@ -62,10 +62,8 @@ static void loadCircleSprite(u16 baseIndex, u8 fillCol, u8 shineCol, bool flatSh
     VDP_loadTileData((const u32*)tiles, baseIndex, 4, DMA);
 }
 
-// Line scroll buffers
+// Line scroll buffer
 static s16 hScrollB[SCREEN_H];
-static s16 vScrollB[SCREEN_H];
-static s32 zMap[ROAD_LINES];
 
 // Player & road state
 static fix32 playerX = FIX32(0);
@@ -132,12 +130,6 @@ int main(bool hard)
         VDP_setTileMapXY(BG_B, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, curbTile), rightEdge, row);
     }
 
-    // Precompute perspective Z depth lookup table for each scanline below horizon
-    for (int i = 0; i < ROAD_LINES; i++)
-    {
-        zMap[i] = (1800 / (i + 8));
-    }
-
     // Initialize Sprites (Sonic + Shadow)
     SPR_init();
     VDP_setSpriteFull(0, 152, 184, SPRITE_SIZE(2, 2), TILE_ATTR_FULL(PAL0, TRUE, FALSE, FALSE, TILE_SONIC), 1);
@@ -169,15 +161,15 @@ int main(bool hard)
 
         // Advance along the 3D track
         trackPos += speed;
-        s32 trackInt = fix32ToInt(trackPos);
+        s32 trackInt = F32_toInt(trackPos);
 
         // Calculate sweeping S-curve based on distance down the track
-        s16 curve = sinFix16(trackInt << 1) >> 2; // Smooth curve value
+        s16 curve = sinFix16(trackInt << 1) >> 2;
 
         // Steering + Centrifugal curve pull
         if (joy & BUTTON_LEFT)  playerX -= FIX32(2.8);
         if (joy & BUTTON_RIGHT) playerX += FIX32(2.8);
-        playerX -= fix32Mul(speed, FIX32(curve)) >> 6;
+        playerX -= F32_mul(speed, FIX32(curve)) >> 6;
 
         // Clamp Sonic to road shoulders
         if (playerX < FIX32(-115)) playerX = FIX32(-115);
@@ -200,7 +192,7 @@ int main(bool hard)
         }
 
         // Compute per-scanline horizontal curve + perspective stripe animation
-        s16 pOffset = fix32ToInt(playerX);
+        s16 pOffset = F32_toInt(playerX);
         for (int y = 0; y < SCREEN_H; y++)
         {
             if (y < HORIZON_Y)
@@ -211,7 +203,6 @@ int main(bool hard)
             else
             {
                 int line = y - HORIZON_Y; // 0..119
-                s32 z = zMap[line];
 
                 // Perspective road curve bends more toward the horizon
                 s16 curveShift = ((120 - line) * (120 - line) * curve) >> 13;
@@ -229,7 +220,7 @@ int main(bool hard)
         // Update Sonic & ground shadow sprite positions
         s16 screenX = 152 + (pOffset >> 2);
         s16 groundY = 188;
-        s16 sonicY  = groundY - fix32ToInt(playerY);
+        s16 sonicY  = groundY - F32_toInt(playerY);
 
         VDP_setSpritePosition(0, screenX, sonicY);
         VDP_setSpritePosition(1, screenX, groundY + 6);
