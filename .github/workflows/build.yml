@@ -1,0 +1,17 @@
+name: Build Mega Drive ROM
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: gitlab.com
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile ROM
+        run: make -f /sgdk/makefile.gen
+      - name: Upload ROM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonic-overdrive-rom
+          path: out/rom.bin
