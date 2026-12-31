@@ -4,12 +4,16 @@ on: [push]
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: maciekbaron/sgdk:latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install Wine & Tools
+        run: sudo apt-get update && sudo apt-get install -y wine64 p7zip-full wget
+      - name: Download SGDK
+        run: |
+          wget -q https://github.com
+          7z x sgdk211.7z -osgdk > /dev/null
       - name: Compile ROM
-        run: make -f /sgdk/makefile.gen
+        run: wine64 sgdk/bin/make.exe -f sgdk/makefile.gen GDK=sgdk
       - name: Upload ROM
         uses: actions/upload-artifact@v4
         with:
