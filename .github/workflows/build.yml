@@ -5,7 +5,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container:
-      image: gitlab.com
+      image: ghcr.io/stephane-d/sgdk:latest
     steps:
       - uses: actions/checkout@v4
       - name: Compile ROM
@@ -13,5 +13,5 @@ jobs:
       - name: Upload ROM
         uses: actions/upload-artifact@v4
         with:
-          name: sonic-overdrive-rom
+          name: megadrive-rom
           path: out/rom.bin
