@@ -4,10 +4,12 @@ on: [push]
 jobs:
   build:
     runs-on: ubuntu-latest
+    container:
+      image: gitlab.com
     steps:
       - uses: actions/checkout@v4
-      - name: Build SGDK ROM
-        uses: zerasul/sgdk-action@v1.0.2
+      - name: Compile ROM
+        run: make -f /sgdk/makefile.gen
       - name: Upload ROM
         uses: actions/upload-artifact@v4
         with:
