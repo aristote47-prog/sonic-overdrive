@@ -1,17 +1,23 @@
 name: Build Mega Drive ROM
-on: [push]
+
+on:
+  push:
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/stephane-d/sgdk:latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Compile ROM
-        run: make -f /sgdk/makefile.gen
+
+      - name: Build ROM with SGDK
+        run: |
+          docker run --rm -v "$PWD":/src -u $(id -u):$(id -g) ghcr.io/stephane-d/sgdk
+
       - name: Upload ROM
         uses: actions/upload-artifact@v4
         with:
           name: megadrive-rom
           path: out/rom.bin
+          if-no-files-found: error
